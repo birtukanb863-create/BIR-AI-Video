@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIR AI Video</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;background:#f5f7fb;color:#172033}
+header{background:#101828;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:24px;font-weight:800}.logo span{color:#67e8f9}
+nav a{color:#fff;text-decoration:none;margin-left:18px}
+.hero{padding:55px 6%;background:linear-gradient(135deg,#101828,#155e75);color:#fff}
+.hero h1{font-size:clamp(32px,7vw,58px);max-width:800px;margin-bottom:14px}
+.hero p{font-size:18px;max-width:700px;opacity:.9}
+.container{max-width:1100px;margin:30px auto;padding:0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 30px #10182812}
+label{display:block;font-weight:700;margin:14px 0 7px}
+textarea,input,select{width:100%;padding:13px;border:1px solid #d0d5dd;border-radius:11px;font-size:16px}
+textarea{min-height:150px;resize:vertical}
+button{border:0;border-radius:11px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:#0ea5e9;color:#fff;width:100%;margin-top:16px}
+.secondary{background:#e2e8f0;color:#172033}
+#preview{width:100%;aspect-ratio:16/9;background:#0b1220;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#94a3b8;overflow:hidden}
+#preview img{width:100%;height:100%;object-fit:cover}
+.status{margin-top:12px;padding:12px;border-radius:10px;background:#f1f5f9}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px}
+.feature{padding:18px;background:#fff;border-radius:15px;box-shadow:0 5px 20px #1018280d}
+footer{text-align:center;padding:35px;color:#667085}
+@media(max-width:750px){.grid,.features{grid-template-columns:1fr}nav{display:none}.hero{padding:40px 6%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BIR <span>AI Video</span></div>
+  <nav><a href="#maker">መስሪያ</a><a href="#about">ስለ እኛ</a></nav>
+</header>
+
+<section class="hero">
+  <h1>በAI ቀላል ቪዲዮ ይስሩ 🎬</h1>
+  <p>ጽሑፍዎን ያስገቡ፣ ምስል ይጫኑ እና የቪዲዮ ፕሮጀክትዎን ይፍጠሩ።</p>
+</section>
+
+<main class="container" id="maker">
+<div class="grid">
+<section class="card">
+<h2>🎨 ቪዲዮ ማስሪያ</h2>
+<label for="text">የቪዲዮ ጽሑፍ</label>
+<textarea id="text" placeholder="ለምሳሌ፦ ዛሬ ስለ ኢትዮጵያ ውብ ቦታዎች እንማራለን..."></textarea>
+
+<label for="image">ምስል ይጫኑ</label>
+<input id="image" type="file" accept="image/*">
+
+<label for="duration">የቪዲዮ ጊዜ</label>
+<select id="duration"><option value="5">5 ሰከንድ</option><option value="10">10 ሰከንድ</option><option value="15">15 ሰከንድ</option></select>
+
+<button class="primary" onclick="makeVideo()">🎬 ቪዲዮ ፍጠር</button>
+<div class="status" id="status">ለመጀመር ጽሑፍ ያስገቡ።</div>
+</section>
+
+<section class="card">
+<h2>👀 Preview</h2>
+<div id="preview">የቪዲዮ ቅድመ እይታ እዚህ ይታያል</div>
+<video id="video" controls style="display:none;width:100%;margin-top:14px;border-radius:14px"></video>
+<a id="download" style="display:none;text-decoration:none" download="bir-ai-video.webm">
+<button class="secondary" style="width:100%;margin-top:14px">📥 ቪዲዮ አውርድ</button>
+</a>
+</section>
+</div>
+
+<div class="features" id="about">
+<div class="feature"><h3>✍️ Text → Video</h3><p>ጽሑፍን ወደ የቪዲዮ ፕሮጀክት ይቀይሩ።</p></div>
+<div class="feature"><h3>🖼️ Image → Video</h3><p>የራስዎን ምስል ጨምረው ቪዲዮ ይፍጠሩ።</p></div>
+<div class="feature"><h3>📱 Mobile</h3><p>በስልክ፣ ታብሌት እና ኮምፒውተር ይሰራል።</p></div>
+</div>
+</main>
+<footer>© 2026 BIR AI Video</footer>
+
+<script>
+let selectedImage=null;
+document.getElementById('image').addEventListener('change',e=>{
+ const f=e.target.files[0]; if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{selectedImage=r.result;document.getElementById('preview').innerHTML='<img src="'+selectedImage+'">';};
+ r.readAsDataURL(f);
+});
+
+async function makeVideo(){
+ const text=document.getElementById('text').value.trim();
+ const seconds=Number(document.getElementById('duration').value);
+ const status=document.getElementById('status');
+ if(!text){status.textContent='⚠️ መጀመሪያ ጽሑፍ ያስገቡ።';return;}
+ if(!window.MediaRecorder){status.textContent='⚠️ ይህ browser የvideo recording አይደግፍም። Chrome ይጠቀሙ።';return;}
+
+ status.textContent='⏳ ቪዲዮ እየተፈጠረ ነው...';
+ const canvas=document.createElement('canvas'); canvas.width=1280; canvas.height=720;
+ const ctx=canvas.getContext('2d');
+ let img=null;
+ if(selectedImage){img=new Image();img.src=selectedImage;await new Promise(r=>img.onload=r);}
+
+ const stream=canvas.captureStream(30);
+ const recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{
+   const blob=new Blob(chunks,{type:'video/webm'});
+   const url=URL.createObjectURL(blob);
+   const v=document.getElementById('video');v.src=url;v.style.display='block';
+   const d=document.getElementById('download');d.href=url;d.style.display='block';
+   status.textContent='✅ ቪዲዮው ተፈጥሯል።';
+ };
+ recorder.start();
+ const start=performance.now();
+ function frame(now){
+   const elapsed=(now-start)/1000;
+   ctx.fillStyle='#101828';ctx.fillRect(0,0,canvas.width,canvas.height);
+   if(img){
+     const s=Math.max(canvas.width/img.width,canvas.height/img.height);
+     const w=img.width*s,h=img.height*s;
+     ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+     ctx.fillStyle='rgba(0,0,0,.48)';ctx.fillRect(0,0,canvas.width,canvas.height);
+   }
+   const words=text.match(/.{1,42}/g)||[text];
+   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 48px Arial';
+   let lines=words.slice(0,5); let y=canvas.height/2-(lines.length-1)*32;
+   lines.forEach(line=>{ctx.fillText(line.trim(),canvas.width/2,y);y+=64;});
+   if(elapsed<seconds)requestAnimationFrame(frame);else recorder.stop();
+ }
+ requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
